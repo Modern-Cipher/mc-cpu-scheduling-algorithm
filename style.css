@@ -1,0 +1,166 @@
+/* ========== BASE / LAYOUT ========== */
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  font-family:'Poppins',sans-serif;
+  background:#f8f9fa;
+  background-image:linear-gradient(180deg,#e9ecef 0%,#f8f9fa 100%);
+}
+main.container{flex-grow:1}
+
+@media (max-width:767.98px){
+  .navbar .container-fluid{text-align:center}
+  .navbar-brand{margin:0 auto .25rem}
+  .navbar .badge{margin:0 auto;font-size:.75em}
+  .btn-text{display:none}
+}
+
+.card{border:none;border-radius:.75rem}
+.table-container{width:100%;overflow-x:auto}
+.bi-info-circle-fill{cursor:pointer}
+
+/* ========== GANTT CHART (with visible horizontal scroll) ========== */
+.gantt-chart-container{
+  width:100%;
+  overflow-x: auto; /* Ibinabalik ang default scroll behavior */
+  overflow-y: hidden;
+  
+  /* Original styles */
+  padding:12px 14px 26px 14px; 
+  min-height:100px;
+  
+  /* TINANGGAL na ang mga code na nagtatago ng scrollbar:
+     -ms-overflow-style: none;
+     scrollbar-width: none;
+     .gantt-chart-container::-webkit-scrollbar { display: none; }
+     Kaya lalabas na ang scrollbar.
+  */
+}
+
+.gantt-chart{
+  position:relative;
+  display:block; 
+  min-width: 100%; 
+  height:48px;
+  border:1px solid #dee2e6;
+  border-radius:6px;
+  overflow:visible;
+  box-sizing:border-box;
+  background:#fff;
+}
+
+.gantt-block{
+  position:absolute; 
+  top:0; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:600; font-size:.82rem;
+  text-shadow:1px 1px 2px rgba(0,0,0,.25);
+  white-space:nowrap; padding:0 7px; box-sizing:border-box;
+}
+.gantt-block::after{
+  content:""; position:absolute; inset:0 0 0 auto; width:1px;
+  background:rgba(255,255,255,.7); pointer-events:none;
+}
+.gantt-block:last-child::after{display:none}
+
+/* readable "idle" tag on first block (visual label only) */
+.gantt-block.is-idle{justify-content:flex-start; padding-left:10px}
+.gantt-block.is-idle::before{
+  content:"idle"; position:absolute; left:8px; top:6px;
+  font-weight:600; font-size:.78rem; color:#fff;
+  background:rgba(0,0,0,.25); padding:2px 6px; border-radius:4px;
+  text-transform:lowercase; pointer-events:none;
+}
+
+/* ruler overlay */
+.gantt-grid{position:absolute; inset:0; pointer-events:none}
+.gantt-tick{
+  position:absolute; top:0; bottom:0; width:0;
+  border-left:1px dashed #adb5bd; opacity:.95;
+}
+
+/* labels exactly under ticks, single baseline row */
+.gantt-labels{
+  position:relative; 
+  min-width: 100%;
+  height:22px; margin-top:6px;
+  color:#6c757d; font-size:.78rem; line-height:1;
+}
+.gantt-label{
+  position:absolute; bottom:0; transform:translateX(-50%);
+  white-space:nowrap;
+}
+
+/* ========== PRINT (A4 Optimization with 0.5in margins) ========== */
+@media print{
+  /* I-set ang papel sa A4 at alisin ang default margin */
+  @page {
+    size: A4;
+    margin: 0.5in; /* Aking ginamit na guidelines: 0.5 pulgada */
+  }
+
+  /* I-set ang container upang mapunan ang natitirang espasyo at i-center ang nilalaman */
+  body {
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  /* I-adjust ang print-header para sa tamang sentro */
+  .print-header{
+    display:block !important;
+    text-align:center;
+    border-bottom:2px solid #dee2e6;
+    padding-bottom:1rem;
+    margin-bottom:2rem;
+  }
+  
+  /* I-center ang results-container (ang buong content area) */
+  #results-container {
+    display: block !important;
+    /* Para hindi lumagpas ang content, gagamitin natin ang print area width */
+    max-width: 100%; 
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: none !important;
+    border: none !important;
+    margin-top: 0 !important;
+  }
+
+  /* Siguraduhin na ang Gantt Chart ay magkasya sa 100% ng print area at hindi na mag-i-scroll */
+  .gantt-chart-container{
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    width: 100% !important; 
+    padding: 12px 0 25px 0 !important; /* Inalis ang side padding, dinagdagan ang bottom padding */
+  }
+  
+  /* Ibalik sa 100% width ang chart at labels para mag-scale sa A4 width */
+  .gantt-chart, .gantt-labels {
+      width: 100% !important;
+      min-width: 100% !important;
+  }
+  
+  /* Force ang mga block na mag-scale/compress sa loob ng 100% width, 
+     para hindi lumagpas at ma-print lahat nang magkasya sa page. */
+  .gantt-block {
+      /* Babaguhin ang width at left position sa JS, pero sa print, 
+         dapat mag-scale ito base sa bagong 100% width. */
+  }
+  
+  .print-header .lead{font-size:1.1rem;color:#6c757d}
+  .print-footer{display:block !important;position:fixed;left:0;right:0;bottom:0;text-align:center;padding:10px 0;font-size:10pt;color:#6c757d;border-top:1px solid #dee2e6}
+  .no-print{display:none !important}
+  .card,.container{box-shadow:none !important;border:none !important;margin-top:0 !important}
+  .table-container{overflow:visible !important}
+  .gantt-block,.alert,.table-dark>thead>tr>th{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  .alert-info{background:#cff4fc !important;border:1px solid #9eeaf9 !important;color:#000 !important}
+  .table,.table-bordered,.table-bordered th,.table-bordered td{border:1px solid #dee2e6 !important;width:100%}
+  .table-dark th{background:#212529 !important;color:#fff !important}
+  .gantt-chart{border:1px solid #000 !important}
+  .gantt-block::after{background:rgba(0,0,0,.6)}
+}
+
+.print-header,.print-footer{display:none}
